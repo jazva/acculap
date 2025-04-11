@@ -4,7 +4,7 @@
 
 AccuLap is a streamlined stopwatch app designed specifically for Apple Watch that focuses on accuracy and simplicity. Perfect for runners, swimmers, coaches, and anyone who needs precise lap timing without complicated features getting in the way.
 
-<img width="174" alt="Screenshot_4_10_25__3_07 PM" src="https://github.com/user-attachments/assets/7bc95ac9-8f9a-40c2-a8b2-48c07a7258b5" />
+![AccuLap Logo](https://github.com/jazva/acculap/raw/main/Assets/AppIcon.png)
 
 ## Features
 
@@ -26,15 +26,20 @@ AccuLap is a streamlined stopwatch app designed specifically for Apple Watch tha
 
 ## Color Coding
 
-Lap times are color-coded based on duration for quick visual reference
+Lap times are color-coded based on duration for quick visual reference:
 
+- **Under 1 minute**: White
+- **1-2 minutes**: Gold
+- **2-3 minutes**: Orange
+- **3-4 minutes**: Amber
+- **4+ minutes**: Various shades progressing through coral, salmon, pink, lavender, purple, violet, indigo, and blue
 
 ## Support
 
 If you encounter any issues or have questions about AccuLap, please:
 
 - Submit an issue on our [GitHub Issues page](https://github.com/jazva/acculap/issues)
-
+- Contact us directly at [support@jazva.com](mailto:support@jazva.com)
 
 ## Privacy
 
