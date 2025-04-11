@@ -61,7 +61,12 @@ struct ContentView: View {
                             .buttonStyle(PlainButtonStyle())
                             
                             Spacer()
-                            
+                            // Version + Build Label in the middle
+                                    Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0").\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1")")
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.gray.opacity(0.7))
+                                    
+                                    Spacer()
                             // Right button
                             Button(action: toggleTimer) {
                                 Circle()

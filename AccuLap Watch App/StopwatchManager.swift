@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import os
 
+@MainActor
 class StopwatchManager: ObservableObject {
     static let shared = StopwatchManager()
     private let logger = Logger(subsystem: "com.jazva.AccuLap", category: "StopwatchManager")
@@ -12,19 +13,11 @@ class StopwatchManager: ObservableObject {
     private var timer: Timer?
     private var lastLapTime: TimeInterval = 0
     private var lastUpdateTime: Date = Date()
-    private let initializationSemaphore = DispatchSemaphore(value: 0)
     private(set) var isInitialized = false
 
     init() {
         logger.debug("Initializing StopwatchManager")
-        // Perform synchronous initialization on the main thread
-        if Thread.isMainThread {
-            self.setupTimer()
-        } else {
-            DispatchQueue.main.sync {
-                self.setupTimer()
-            }
-        }
+        setupTimer()
     }
     
     private func setupTimer() {
@@ -44,12 +37,6 @@ class StopwatchManager: ObservableObject {
     }
 
     func startTimer() {
-        if !Thread.isMainThread {
-                DispatchQueue.main.sync {
-                    self.startTimer()
-                }
-                return
-        }
         logger.debug("Starting timer: elapsedTime=\(self.elapsedTime)")
         
         // Ensure timer is properly set up
@@ -72,7 +59,6 @@ class StopwatchManager: ObservableObject {
         logger.debug("Timer started successfully")
     }
 
-
     func stopTimer() {
         logger.debug("Stopping timer")
         updateElapsedTime()
@@ -87,12 +73,6 @@ class StopwatchManager: ObservableObject {
     }
 
     func recordLap() {
-        if !Thread.isMainThread {
-                DispatchQueue.main.sync {
-                    self.recordLap()
-                }
-                return
-        }
         logger.debug("Recording lap at elapsedTime=\(self.elapsedTime)")
         updateElapsedTime()
         let lapTime = elapsedTime - lastLapTime

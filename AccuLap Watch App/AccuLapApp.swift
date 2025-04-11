@@ -8,7 +8,7 @@ struct AccuLapApp: App, AppShortcutsProvider {
     private let logger = Logger(subsystem: "com.jazva.AccuLap", category: "Application")
     
     init() {
-       logger.debug("App initialization complete")
+      logger.debug("App initialization complete")
     }
     
     static var appShortcuts: [AppShortcut] {
@@ -17,11 +17,11 @@ struct AccuLapApp: App, AppShortcutsProvider {
             AppShortcut(
                 intent: ToggleTimerIntent(),
                 phrases: [
-                    "Toggle my laps with \(.applicationName)",
-                    "Start my laps with \(.applicationName)",
+                    "Toggle \(.applicationName)",
+                    "Start lap with \(.applicationName)",
                     "Record lap with \(.applicationName)"
                 ],
-                shortTitle: "Toggle AccuLap",
+                shortTitle: "Start AccuLap",
                 systemImageName: "timer"
             )
         ]
