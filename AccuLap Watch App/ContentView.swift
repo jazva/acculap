@@ -2,94 +2,158 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var stopwatchManager: StopwatchManager
-    
+    @EnvironmentObject var pomodoroManager: PomodoroManager
+    @State private var showingSettings = false
+
     var body: some View {
-            GeometryReader { geometry in
-                ZStack {
-                    // Background
-                    Color.black.edgesIgnoringSafeArea(.all)
-                    
-                    VStack(spacing: 0) {
-                        // Time display at the top
-                        HStack(spacing: 0) {
-                            Text(String(format: "%02d", minutes))
-                            Text(":")
-                            Text(String(format: "%02d", seconds))
-                            Text(".")
-                            Text(String(format: "%02d", hundredths))
-                        }
-                        .font(.system(size: 36, weight: .medium, design: .monospaced))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 35)
-                        .padding(.bottom, 0)
-                        
-                        // Scrollable lap list (fills remaining space)
-                        ScrollView {
-                            LazyVStack(spacing: 0) {
-                                ForEach(Array(allLaps.enumerated().reversed()), id: \.element) { index, lap in
-                                    LapRowView(lapNumber: index + 1, lapTime: lap)
-                                    if index > 0 {
-                                        Divider()
-                                            .background(Color.gray.opacity(0.5))
-                                    }
+        Group {
+            if pomodoroManager.isCompleted {
+                PomodoroCompleteView()
+            } else if pomodoroManager.isActive {
+                PomodoroRunningView()
+            } else {
+                stopwatchView
+            }
+        }
+        .sheet(isPresented: $showingSettings) {
+            PomodoroSettingsView()
+        }
+    }
+
+    // MARK: - Stopwatch View (existing UI)
+
+    private var stopwatchView: some View {
+        GeometryReader { geometry in
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    // Time display at the top
+                    HStack(spacing: 0) {
+                        Text(String(format: "%02d", minutes))
+                        Text(":")
+                        Text(String(format: "%02d", seconds))
+                        Text(".")
+                        Text(String(format: "%02d", hundredths))
+                    }
+                    .font(.system(size: 36, weight: .medium, design: .monospaced))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 35)
+                    .padding(.bottom, 0)
+
+                    // Scrollable lap list
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(allLaps.enumerated().reversed()), id: \.element) { index, lap in
+                                LapRowView(lapNumber: index + 1, lapTime: lap)
+                                if index > 0 {
+                                    Divider()
+                                        .background(Color.gray.opacity(0.5))
                                 }
                             }
                         }
-                        .padding(.bottom, 0) // Reserve space for buttons
-
-                        Spacer(minLength: 0)
                     }
-                    
-                    // Buttons positioned at bottom corners
-                    VStack {
-                        Spacer()
-                        HStack {
-                            // Left button
-                            Button(action: stopwatchManager.isRunning ? recordLap : reset) {
-                                Circle()
-                                    .fill(Color.gray)
-                                    .frame(width: 50, height: 50)
-                                    .overlay(
-                                        Image(systemName: stopwatchManager.isRunning ? "forward.frame" : "arrow.counterclockwise")
-                                            .foregroundColor(.white)
-                                            .font(.system(size: 20))
-                                    )
-                            }
-                            .disabled(!stopwatchManager.isRunning && stopwatchManager.elapsedTime == 0)
+                    .padding(.bottom, 0)
+
+                    Spacer(minLength: 0)
+                }
+
+                // Buttons positioned at bottom corners
+                VStack {
+                    Spacer()
+                    HStack {
+                        // Left button
+                        leftButton
                             .padding(.leading, 10)
                             .buttonStyle(PlainButtonStyle())
-                            
-                            Spacer()
-                            // Version + Build Label in the middle
-                                    Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0").\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1")")
-                                        .font(.system(size: 10))
-                                        .foregroundColor(.gray.opacity(0.7))
-                                    
-                                    Spacer()
-                            // Right button
-                            Button(action: toggleTimer) {
-                                Circle()
-                                    .fill(stopwatchManager.isRunning ? Color.red : Color.green)
-                                    .frame(width: 50, height: 50)
-                                    .overlay(
-                                        Image(systemName: stopwatchManager.isRunning ? "stop.fill" : "play.fill")
-                                            .foregroundColor(.white)
-                                            .font(.system(size: 20))
-                                    )
-                            }
-                            .padding(.trailing, 10)
-                            .buttonStyle(PlainButtonStyle())
+
+                        Spacer()
+                        // Version + Build Label
+                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0").\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1")")
+                            .font(.system(size: 10))
+                            .foregroundColor(.gray.opacity(0.7))
+
+                        Spacer()
+                        // Right button (play/stop)
+                        Button(action: toggleTimer) {
+                            Circle()
+                                .fill(stopwatchManager.isRunning ? Color.red : Color.green)
+                                .frame(width: 50, height: 50)
+                                .overlay(
+                                    Image(systemName: stopwatchManager.isRunning ? "stop.fill" : "play.fill")
+                                        .foregroundColor(.white)
+                                        .font(.system(size: 20))
+                                )
                         }
-                        .padding(.bottom, 12) // Space from bottom edge
-                        .background(Color.black) // Ensure the button area has a solid background
-                        .frame(width: geometry.size.width) // Full width for button row
+                        .padding(.trailing, 10)
+                        .buttonStyle(PlainButtonStyle())
                     }
+                    .padding(.bottom, 12)
+                    .background(Color.black)
+                    .frame(width: geometry.size.width)
                 }
             }
-            .edgesIgnoringSafeArea(.all) // Allow content to extend to bottom edge
         }
-    
+        .ignoresSafeArea()
+    }
+
+    // MARK: - Left Button Logic
+
+    @ViewBuilder
+    private var leftButton: some View {
+        if stopwatchManager.isRunning {
+            // Lap button
+            Button(action: recordLap) {
+                Circle()
+                    .fill(Color.gray)
+                    .frame(width: 50, height: 50)
+                    .overlay(
+                        Image(systemName: "forward.frame")
+                            .foregroundColor(.white)
+                            .font(.system(size: 20))
+                    )
+            }
+        } else if stopwatchManager.elapsedTime > 0 {
+            // Reset button
+            Button(action: reset) {
+                Circle()
+                    .fill(Color.gray)
+                    .frame(width: 50, height: 50)
+                    .overlay(
+                        Image(systemName: "arrow.counterclockwise")
+                            .foregroundColor(.white)
+                            .font(.system(size: 20))
+                    )
+            }
+        } else {
+            // Pomodoro button (idle state, no elapsed time)
+            Circle()
+                .fill(Color(red: 1.0, green: 0.27, blue: 0.23))
+                .frame(width: 50, height: 50)
+                .overlay(
+                    Image(systemName: "timer.circle.fill")
+                        .foregroundColor(.white)
+                        .font(.system(size: 20))
+                )
+                .onLongPressGesture(minimumDuration: 0.5, perform: {
+                    showingSettings = true
+                })
+                .onTapGesture {
+                    pomodoroTap()
+                }
+        }
+    }
+
+    // MARK: - Pomodoro Actions
+
+    private func pomodoroTap() {
+        guard !showingSettings else { return }
+        pomodoroManager.startSession()
+    }
+
+    // MARK: - Stopwatch Helpers
+
     private var allLaps: [TimeInterval] {
         var laps = stopwatchManager.laps
         if stopwatchManager.isRunning {
@@ -97,19 +161,19 @@ struct ContentView: View {
         }
         return laps
     }
-    
+
     private var minutes: Int {
         Int(stopwatchManager.elapsedTime) / 60
     }
-    
+
     private var seconds: Int {
         Int(stopwatchManager.elapsedTime) % 60
     }
-    
+
     private var hundredths: Int {
         Int((stopwatchManager.elapsedTime.truncatingRemainder(dividingBy: 1)) * 100)
     }
-    
+
     private func toggleTimer() {
         if stopwatchManager.isRunning {
             stopwatchManager.stopTimer()
@@ -117,11 +181,11 @@ struct ContentView: View {
             stopwatchManager.startTimer()
         }
     }
-    
+
     private func recordLap() {
         stopwatchManager.recordLap()
     }
-    
+
     private func reset() {
         stopwatchManager.reset()
     }
@@ -130,7 +194,7 @@ struct ContentView: View {
 struct LapRowView: View {
     let lapNumber: Int
     let lapTime: TimeInterval
-    
+
     var body: some View {
         HStack {
             Text("Lap \(lapNumber)")
@@ -145,17 +209,17 @@ struct LapRowView: View {
         .padding(.vertical, 2)
         .padding(.horizontal)
     }
-    
+
     private func formatTime(_ timeInterval: TimeInterval) -> String {
         let minutes = Int(timeInterval) / 60
         let seconds = Int(timeInterval) % 60
         let hundredths = Int((timeInterval.truncatingRemainder(dividingBy: 1)) * 100)
         return String(format: "%02d:%02d.%02d", minutes, seconds, hundredths)
     }
-    
+
     private func getTimeColor() -> Color {
         let minutes = Int(lapTime) / 60
-        
+
         switch minutes {
         case 0:
             return Color.white

@@ -23,8 +23,6 @@ class ToggleTimerIntentTests: XCTestCase {
     @MainActor
     override func tearDown() async throws {
         // Clean up after each test
-        //stopwatchManager.reset()
-        print("teardown")
         stopwatchManager = nil
         intent = nil
         try await super.tearDown()
