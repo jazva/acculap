@@ -4,5 +4,9 @@
 <dict>
 	<key>CFBundleGetInfoString</key>
 	<string></string>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>self-care</string>
+	</array>
 </dict>
 </plist>
